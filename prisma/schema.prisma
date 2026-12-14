@@ -1,0 +1,209 @@
+// 源殇博客（参考 mogu_blog_v2 重构）数据模型
+// 字段命名与原版 mogu_blog_v2 的 MySQL 表保持一致（snake_case 列名），便于从旧库迁移。
+// 数据库：PostgreSQL（Vercel Postgres / Neon / Supabase）
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  uid             String    @id @db.VarChar(32)
+  userName        String    @map("user_name") @db.VarChar(255)
+  passWord        String    @map("pass_word") @db.VarChar(255)
+  nickName        String?   @map("nick_name") @db.VarChar(255)
+  avatar          String?   @db.VarChar(512)
+  email           String?   @db.VarChar(120)
+  gender          String?   @db.VarChar(1)
+  birthday        DateTime? @db.Date
+  mobile          String?   @db.VarChar(20)
+  summary         String?   @db.VarChar(500)
+  loginCount      Int       @default(0) @map("login_count")
+  lastLoginTime   DateTime? @map("last_login_time")
+  lastLoginIp     String?   @map("last_login_ip") @db.VarChar(50)
+  status          Int       @default(1)
+  createTime      DateTime  @default(now()) @map("create_time")
+  updateTime      DateTime  @updatedAt @map("update_time")
+  qqNumber        String?   @map("qq_number") @db.VarChar(255)
+  weChat          String?   @map("we_chat") @db.VarChar(255)
+  occupation      String?   @db.VarChar(255)
+  github          String?   @db.VarChar(255)
+  gitee           String?   @db.VarChar(255)
+  personResume    String?   @map("person_resume") @db.Text
+
+  @@map("t_admin")
+}
+
+model Blog {
+  oid           Int      @id @default(autoincrement())
+  uid           String   @unique @db.VarChar(32)
+  title         String   @db.VarChar(200)
+  summary       String?  @db.VarChar(500)
+  content       String?  @db.Text
+  tagUid        String?  @map("tag_uid") @db.VarChar(512)
+  clickCount    Int      @default(0) @map("click_count")
+  coverUrl      String?  @map("cover_url") @db.Text
+  status        Int      @default(1)
+  createTime    DateTime @default(now()) @map("create_time")
+  updateTime    DateTime @updatedAt @map("update_time")
+  adminUid      String?  @map("admin_uid") @db.VarChar(32)
+  isOriginal    String   @default("1") @map("is_original") @db.VarChar(1)
+  author        String?  @db.VarChar(255)
+  articlesPart  String?  @map("articles_part") @db.VarChar(255)
+  blogSortUid   String?  @map("blog_sort_uid") @db.VarChar(32)
+  level         Int      @default(0)
+  isPublish     String   @default("1") @map("is_publish") @db.VarChar(1)
+  sort          Int      @default(0)
+  type          Int      @default(0)
+  outsideLink   String?  @map("outside_link") @db.Text
+  copyright     String?  @db.Text
+
+  @@index([status, isPublish, createTime])
+  @@index([blogSortUid])
+  @@index([level])
+  @@map("t_blog")
+}
+
+model BlogSort {
+  uid        String   @id @db.VarChar(32)
+  sortName   String   @map("sort_name") @db.VarChar(255)
+  content    String?  @db.VarChar(500)
+  createTime DateTime @default(now()) @map("create_time")
+  updateTime DateTime @updatedAt @map("update_time")
+  status     Int      @default(1)
+  sort       Int      @default(0)
+  clickCount Int      @default(0) @map("click_count")
+
+  @@map("t_blog_sort")
+}
+
+model Tag {
+  uid        String   @id @db.VarChar(32)
+  content    String   @db.VarChar(1000)
+  status     Int      @default(1)
+  clickCount Int      @default(0) @map("click_count")
+  createTime DateTime @default(now()) @map("create_time")
+  updateTime DateTime @updatedAt @map("update_time")
+  sort       Int      @default(0)
+
+  @@map("t_tag")
+}
+
+model Link {
+  uid        String   @id @db.VarChar(32)
+  title      String   @db.VarChar(255)
+  summary    String?  @db.VarChar(500)
+  url        String   @db.VarChar(1024)
+  clickCount Int      @default(0) @map("click_count")
+  createTime DateTime @default(now()) @map("create_time")
+  updateTime DateTime @updatedAt @map("update_time")
+  status     Int      @default(1)
+  sort       Int      @default(0)
+  linkStatus Int      @default(1) @map("link_status")
+  email      String?  @db.VarChar(255)
+
+  @@map("t_link")
+}
+
+model WebConfig {
+  uid                   String   @id @db.VarChar(32)
+  logo                  String?  @db.VarChar(1024)
+  name                  String   @db.VarChar(255)
+  summary               String?  @db.VarChar(500)
+  keyword               String?  @db.VarChar(500)
+  author                String?  @db.VarChar(255)
+  recordNum             String?  @map("record_num") @db.VarChar(255)
+  status                Int      @default(1)
+  createTime            DateTime @default(now()) @map("create_time")
+  updateTime            DateTime @updatedAt @map("update_time")
+  title                 String?  @db.VarChar(255)
+  github                String?  @db.VarChar(255)
+  gitee                 String?  @db.VarChar(255)
+  qqNumber              String?  @map("qq_number") @db.VarChar(50)
+  qqGroup               String?  @map("qq_group") @db.VarChar(50)
+  weChat                String?  @map("we_chat") @db.VarChar(255)
+  email                 String?  @db.VarChar(255)
+  showList              String?  @map("show_list") @db.VarChar(255)
+
+  @@map("t_web_config")
+}
+
+model WebNavbar {
+  uid               String   @id @db.VarChar(96)
+  name              String   @db.VarChar(255)
+  navbarLevel       Int      @default(1) @map("navbar_level")
+  summary           String?  @db.VarChar(600)
+  parentUid         String?  @map("parent_uid") @db.VarChar(96)
+  url               String   @db.VarChar(765)
+  icon              String?  @db.VarChar(150)
+  isShow            Int      @default(1) @map("is_show")
+  isJumpExternalUrl Int      @default(0) @map("is_jump_external_url")
+  sort              Int      @default(0)
+  status            Int      @default(1)
+  createTime        DateTime @default(now()) @map("create_time")
+  updateTime        DateTime @updatedAt @map("update_time")
+
+  @@map("t_web_navbar")
+}
+
+model SysParams {
+  uid         String   @id @db.VarChar(32)
+  paramsType  String   @default("1") @map("params_type") @db.VarChar(1)
+  paramsName  String?  @map("params_name") @db.VarChar(255)
+  paramsKey   String   @unique @map("params_key") @db.VarChar(255)
+  remark      String?  @db.VarChar(255)
+  paramsValue String?  @map("params_value") @db.VarChar(255)
+  status      Int      @default(1)
+  createTime  DateTime @default(now()) @map("create_time")
+  updateTime  DateTime @updatedAt @map("update_time")
+  sort        Int      @default(0)
+
+  @@map("t_sys_params")
+}
+
+model Subject {
+  uid        String   @id @db.VarChar(32)
+  title      String   @db.VarChar(255)
+  summary    String?  @db.VarChar(500)
+  coverUrl   String?  @map("cover_url") @db.Text
+  status     Int      @default(1)
+  sort       Int      @default(0)
+  clickCount Int      @default(0) @map("click_count")
+  createTime DateTime @default(now()) @map("create_time")
+  updateTime DateTime @updatedAt @map("update_time")
+
+  @@map("t_subject")
+}
+
+model SubjectItem {
+  uid        String   @id @db.VarChar(32)
+  subjectUid String   @map("subject_uid") @db.VarChar(32)
+  blogUid    String   @map("blog_uid") @db.VarChar(32)
+  sort       Int      @default(0)
+  status     Int      @default(1)
+  createTime DateTime @default(now()) @map("create_time")
+
+  @@index([subjectUid])
+  @@map("t_subject_item")
+}
+
+model WebVisit {
+  uid        String   @id @db.VarChar(32)
+  userUid    String?  @map("user_uid") @db.VarChar(255)
+  ip         String?  @db.VarChar(255)
+  behavior   String?  @db.VarChar(255)
+  moduleUid  String?  @map("module_uid") @db.VarChar(255)
+  otherData  String?  @map("other_data") @db.VarChar(500)
+  status     Int      @default(1)
+  createTime DateTime @default(now()) @map("create_time")
+  os         String?  @db.VarChar(255)
+  browser    String?  @db.VarChar(255)
+  ipSource   String?  @map("ip_source") @db.VarChar(255)
+
+  @@index([createTime])
+  @@map("t_web_visit")
+}

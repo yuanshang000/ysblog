@@ -1,0 +1,44 @@
+{
+  "name": "yuanshang-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "源殇博客 - 参考 mogu_blog_v2 重构的 Vercel 版博客（Next.js + Prisma + PostgreSQL）",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "db:local": "node scripts/pglite-server.mjs",
+    "import:mysql": "node scripts/import-from-mysql.mjs",
+    "postinstall": "prisma generate"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "@vercel/blob": "^2.9.0",
+    "bcryptjs": "^3.0.3",
+    "highlight.js": "^11.12.0",
+    "jose": "^6.3.1",
+    "marked": "^18.4.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
+    "mysql2": "^3.26.6",
+    "prisma": "6.19.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
