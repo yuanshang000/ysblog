@@ -87,16 +87,24 @@ export async function getBlogPage(query: BlogQuery): Promise<PageResult<BlogDTO>
     ];
   }
 
-  const total = await prisma.blog.count({ where });
+  const findRows = (page: number) =>
+    prisma.blog.findMany({
+      where,
+      orderBy: getOrderBy(query),
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      omit: query.includeContent ? undefined : { content: true },
+    });
+
+  const [total, firstRows] = await Promise.all([
+    prisma.blog.count({ where }),
+    findRows(currentPage),
+  ]);
   const maxPage = Math.max(1, Math.ceil(total / pageSize));
   const safePage = Math.min(currentPage, maxPage);
-  const rows = await prisma.blog.findMany({
-    where,
-    orderBy: getOrderBy(query),
-    skip: (safePage - 1) * pageSize,
-    take: pageSize,
-    omit: query.includeContent ? undefined : { content: true },
-  });
+  const rows = firstRows.length || safePage === currentPage
+    ? firstRows
+    : await findRows(safePage);
 
   const blogs = rows as Blog[];
   return pageResult(await decorateBlogs(blogs), total, safePage, pageSize);

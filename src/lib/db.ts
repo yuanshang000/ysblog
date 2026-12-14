@@ -14,7 +14,7 @@ function runtimeDatabaseUrl() {
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
-    url.searchParams.set("connection_limit", "1");
+    url.searchParams.set("connection_limit", "5");
     url.searchParams.set("pool_timeout", "30");
     if (url.hostname.includes("pooled")) {
       url.searchParams.set("pgbouncer", "true");
